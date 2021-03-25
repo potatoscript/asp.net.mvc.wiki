@@ -31,9 +31,9 @@
 [home](#MessageBox)
 ### Confirm
 - use ActionLink
-- ActionLink => <a></a>
-- ControllerName => Delete -> DeleteController => you need View file for it as well
-- DeleteAction => ActionResult Name in Controller
+  - ActionLink => <a></a>
+  - ControllerName => Delete -> DeleteController => you need View file for it as well
+  - DeleteAction => ActionResult Name in Controller
 ```cshtml
    @Html.ActionLink(
                      "Delete", 
