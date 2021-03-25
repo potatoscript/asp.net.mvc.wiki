@@ -1,3 +1,22 @@
+### View
+|||
+|---|---|
+|■ |[htmlAttributes](#Attribute)||
+|■ [Create View](#Create-View)||
+
+### Attribute
+- label
+```cshtml
+@Html.LabelFor(model => model.DueDate, htmlAttributes: new { @class = "control-label col-md-2" })
+```
+- textEditor
+```cshtml
+@Html.EditorFor(model => model.DueDate, new { htmlAttributes = new { @class = "form-control", autoComplete = "off" } })
+```
+
+
+[home](#View)
+### Create-View
 - Select the Controller Method Name and right click to Add View
 - The `@Html.Label(model => model.FirstName` will take the name from the `Display name` as set in the Model . It is your label text
 - The `@Html.EditorFor(model => model.Password` will detect the `[DataType(DataType.Password)]` as provided in the Model as well.
