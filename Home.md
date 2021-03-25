@@ -1,11 +1,11 @@
 # ASP.NET MVC Cheat Sheets List:
 | Title    | Remark  |
 | --------------| -----|
-| ■ [Basic](https://github.com/potatoscript/asp.net.mvc/wiki/Basic)||
-| ■ [HTML Helpers Html.ActinLink](#HTML-Helpers)||
-| ■ [Model](#Model)| Model Type and ErrorMessage and etc...|
-| ■ [Razor View](#Razor-View)||
-| ■ [Routes](#Routes)||
-| ■ [View](#View)| @Html.EditorForModel, @Html.BeginForm...|
-| ■ [View Model](#View-Model)||
+| ■ [Basic](https://github.com/potatoscript/asp.net.mvc/wiki/Basic)| Introduction to MVC concept|
+| ■ [HTML Helpers Html.ActinLink](https://github.com/potatoscript/asp.net.mvc/wiki/HTML-Helpers)||
+| ■ [Model](https://github.com/potatoscript/asp.net.mvc/wiki/Model)| Model Type and ErrorMessage and etc...|
+| ■ [Razor View](https://github.com/potatoscript/asp.net.mvc/wiki/Razor-View)||
+| ■ [Routes](https://github.com/potatoscript/asp.net.mvc/wiki/Routes)||
+| ■ [View](https://github.com/potatoscript/asp.net.mvc/wiki/View)| @Html.EditorForModel, @Html.BeginForm...|
+| ■ [View Model](https://github.com/potatoscript/asp.net.mvc/wiki/View-Model)||
 
