@@ -31,11 +31,14 @@
 [home](#MessageBox)
 ### Confirm
 - use ActionLink
+- ActionLink => <a></a>
+- ControllerName => Delete -> DeleteController => you need View file for it as well
+- DeleteAction => ActionResult Name in Controller
 ```cshtml
    @Html.ActionLink(
                      "Delete", 
                      "DeleteAction",
-                     "Product",
+                     "ControllerName",
                      new { confirm = true, other_parameter = "deleteConfirm"},
                      new { onclick = "return confirm('Do you really want to delete this product ?')"}) 
 ```
