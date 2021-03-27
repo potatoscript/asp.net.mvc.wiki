@@ -3,7 +3,7 @@
 | --------------| -----|
 | [Basic](https://github.com/potatoscript/asp.net.mvc/wiki/Basic)| Introduction to MVC concept|
 | [Connect to Database](https://github.com/potatoscript/asp.net.mvc/wiki/Connect-Database)| Connect to Database|
-| [HTML Helpers Html.ActionLink](https://github.com/potatoscript/asp.net.mvc/wiki/HTML-Helpers)| ActionLink|
+| [HTML Helpers](https://github.com/potatoscript/asp.net.mvc/wiki/HTML-Helpers)| Html.ActionLink|
 | [HttpPost](https://github.com/potatoscript/asp.net.mvc/wiki/HttpPost)||
 | [Message Box](https://github.com/potatoscript/asp.net.mvc/wiki/MessageBox)||
 | [Model](https://github.com/potatoscript/asp.net.mvc/wiki/Model)| Model Type and ErrorMessage and etc...|
