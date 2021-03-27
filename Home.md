@@ -1,4 +1,4 @@
-# ASP.NET MVC Cheat Sheets List:
+# ASP.NET MVC Cheat Sheets
 | Title    | Remark  |
 | --------------| -----|
 | [Basic](https://github.com/potatoscript/asp.net.mvc/wiki/Basic)| Introduction to MVC concept|
