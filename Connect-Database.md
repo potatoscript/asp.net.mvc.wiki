@@ -90,9 +90,11 @@ namespace ProjectManagement
             {
                 while (db.data.Read())
                 {
-                    list.Project.Add(new ProjectModel { ProjectId = Int32.Parse(db.data[0].ToString()) });
-                    list.Project.Add(new ProjectModel { ProjectName = db.data[1].ToString() });
-                    list.Project.Add(new ProjectModel { Pic = db.data[2].ToString() });
+                    list.Project.Add(new ProjectModel { 
+                           ProjectId = Int32.Parse(db.data[0].ToString()),
+                           ProjectName = db.data[1].ToString(),
+                           Pic = db.data[2].ToString() 
+                    });
                     
                 }
             }
