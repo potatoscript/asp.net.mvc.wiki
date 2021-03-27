@@ -2,6 +2,7 @@
 | Title    | Remark  |
 | --------------| -----|
 | [Basic](https://github.com/potatoscript/asp.net.mvc/wiki/Basic)| Introduction to MVC concept|
+| [Connect to Database](https://github.com/potatoscript/asp.net.mvc/wiki/Connect-Database)| Connect to Database|
 | [HTML Helpers Html.ActionLink](https://github.com/potatoscript/asp.net.mvc/wiki/HTML-Helpers)||
 | [HttpPost](https://github.com/potatoscript/asp.net.mvc/wiki/HttpPost)||
 | [Message Box](https://github.com/potatoscript/asp.net.mvc/wiki/MessageBox)||
