@@ -12,3 +12,8 @@ public string name { get; set; }
    <span asp-validation-for="name" class="text-danger"></span>
 </div>
 ```
+or
+```cshtml
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+```
+
