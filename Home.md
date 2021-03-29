@@ -2,6 +2,7 @@
 | Title    | Remark  |
 | --------------| -----|
 | [Basic](https://github.com/potatoscript/asp.net.mvc/wiki/Basic)| Introduction to MVC concept|
+| Comment in csHTML : use `@**@`|`@*Html.ValidationSummary(true, "", new { @class = "text-danger" })*@`|
 | [Connect to Database](https://github.com/potatoscript/asp.net.mvc/wiki/Connect-Database)| Connect to Database|
 | [HTML Helpers](https://github.com/potatoscript/asp.net.mvc/wiki/HTML-Helpers)| Html.ActionLink|
 | [HttpPost](https://github.com/potatoscript/asp.net.mvc/wiki/HttpPost)||
