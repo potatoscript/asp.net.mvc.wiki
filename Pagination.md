@@ -34,7 +34,16 @@
    }
 }
 ```
-
+3. create js function  loadHomePage
+```js
+function loadHomePage(startdate, enddate, page) {
+    //when you get the viewbag from the view to js you have to use "@ViewBag.StartDate"
+    window.location.href = _url + 
+        "Home/ReloadTable?StartDate="+startdate+
+        "&EndDate="+enddate +
+        "&page="+page;
+}
+```
 
 
 
