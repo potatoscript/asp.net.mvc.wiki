@@ -3,9 +3,11 @@
 |||
 |---|---|
 | ■ [Display PostgreSQL Data](#Display-PostgreSQL-Data) | Using PostgreSQL with Entity FrameWork |
+| ■ [Dapper.SqlBuilder](#Dapper-SqlBuilder) | Dapper.SqlBuilder library provides various methods to build your SQL queries dynamically |
 
-[home](#home)
+
 ### Display-PostgreSQL-Data
+[home](#home)
 - Install ADO.NET provider and Entity FrameWork provider for postgreSQL
   - Use *package manager console* to do the installation
     `Tool -> Nuget Package Manager -> Package Manager Console`
@@ -148,6 +150,73 @@ namespace ProjectManagement
 </table>
 ```
 
+### Dapper SqlBuilder
+[home](#home)
+```c#
+using Dapper;
+using System.Data;
+
+using (IDbConnection dbConnection = Connection)
+{
+   dbConnection.Open();
+   try
+   {
+     var builder = new SqlBuilder();
+     builder.Select("CSV.csv_link_id");
+     builder.Select("CSV.equipment_data_occurrence_date");
+     builder.Select("CSV.equipment_id");
+     builder.Select("EQT.equipment_name");
+     builder.Select("CSV.telegram_kind");
+     builder.Select("CSV.csv_path");
+     builder.Select("NE.name as DocTypeName");
+     builder.Select("NE.cd as DocTypeId");
+     builder.Where("CSV.equipment_id LIKE @equipment_id");
+     builder.AddParameters(new { @equipment_id = "%"+equipmentId+"%" });
+     builder.Where("NE.cd BETWEEN @cd_min AND @cd_max", new { @cd_min = "51", @cd_max = "55" });           
+     builder.LeftJoin("m_equipment EQT ON EQT.equipment_id = CSV.equipment_id ");
+     builder.LeftJoin("m_name NE ON NE.sub_attr1 = CSV.telegram_kind::varchar(2) ");
+
+     var builderTemplate = builder.AddTemplate("Select /**select**/ from t_equipment_csv_link CSV /**leftjoin**/ /**where**/");
+
+     return dbConnection.Query<EquipmentCSVLinkEntity>(builderTemplate.RawSql, builderTemplate.Parameters);
+  }
+  catch (Exception ex)
+  {
+     this.logger.LogError(ex, ex.Message, null);
+     throw ex;
+  }
+}
+```
+```C#
+
+ protected readonly string connectionString;
+
+        protected readonly string schemaName;
+
+        /// <summary>
+        /// コンストラクタ
+        /// </summary>
+        protected RepositoryBase()
+        {
+            var connectionStrTemplate = Environment.GetEnvironmentVariable("POSTGRESQLCONNSTR_PostgreSQL");
+            var dbHost = Environment.GetEnvironmentVariable("IOTRMS_RDB_HOST_NAME");
+            var dbName = Environment.GetEnvironmentVariable("IOTRMS_RDB_DB_NAME");
+            var dbUser = Environment.GetEnvironmentVariable("IOTRMS_RDB_USER_NAME");
+            var dbPassword = Environment.GetEnvironmentVariable("IOTRMS_RDB_USER_PASSWORD");
+            this.schemaName = Environment.GetEnvironmentVariable("IOTRMS_RDB_SCHEMA_NAME");
+
+            // Server={0};Database={1];Port=5432;User Id={2};Password={3};
+            this.connectionString = string.Format(connectionStrTemplate, dbHost, dbName, dbUser, dbPassword);
+        }
+
+/// <summary>
+/// postgresqlの接続クラスを取得する
+/// </summary>
+protected IDbConnection Connection
+{
+   get { return new NpgsqlConnection(this.connectionString); }
+}
+```
 
 
 
