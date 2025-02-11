@@ -1,233 +1,287 @@
-### home
+# PostgreSQL and .NET Tutorial
 
-|||
-|---|---|
-| ■ [Display PostgreSQL Data](#Display-PostgreSQL-Data) | Using PostgreSQL with Entity FrameWork |
-| ■ [Dapper.SqlBuilder](#Dapper-SqlBuilder) | Dapper.SqlBuilder library provides various methods to build your SQL queries dynamically |
+## Table of Contents
 
+- [Display PostgreSQL Data](#display-postgresql-data)
+- [Dapper.SqlBuilder](#dappersqlbuilder)
+- [Insert Data Using Entity Framework](#insert-data-using-entity-framework)
+- [Update Data Using Entity Framework](#update-data-using-entity-framework)
+- [Delete Data Using Entity Framework](#delete-data-using-entity-framework)
+- [Connecting to PostgreSQL Database](#connecting-to-postgresql-database)
+- [CRUD Operations with Dapper](#crud-operations-with-dapper)
+- [Executing Raw SQL Queries](#executing-raw-sql-queries)
+- [Transactions in PostgreSQL](#transactions-in-postgresql)
 
-### Display-PostgreSQL-Data
-[home](#home)
-- Install ADO.NET provider and Entity FrameWork provider for postgreSQL
-  - Use *package manager console* to do the installation
-    `Tool -> Nuget Package Manager -> Package Manager Console`
-  - Type the following inside the console:
-    ```
-       PM > Install-Package EntityFramework
-       PM > Install-Package Npgsql.EntityFramework
-    ``` 
-- Create Database class : Database.cs
-```c#
-using Npgsql;
-namespace ProjectManagement
-{
-    public class Database
-    {
-        public string table { get; set; }
-        public string id { get; set; }
-        public string project_name { get; set; }
-        public string project_detail { get; set; }
-        public Server server;
-        private string sql;
-        public NpgsqlDataReader data;
-        public Database(string sql)
-        {
-            this.sql = sql;
-        }
-        public Database()
-        {
-            table = "td_tms";
-            id = "id";
-            project_name = "project_name";
-            project_detail = "project_detail";
-        }
-        public void Open()
-        {
-            server = new Server();
-            NpgsqlCommand query = new NpgsqlCommand(sql, server.conn);
-            data = query.ExecuteReader();
-        }
-        public void Close()
-        {
-            server.conn.Close();
-        }
-    }
-    public class Server
-    {
-        public NpgsqlConnection conn;
-        public Server()
-        {
-            string connstring = String.Format(
-                                    "Server={0};" + "Port={1};" + "UserId = {2};" + "Password = {3};" + " Database = {4};",
-                                    " localhost", "5432", "ptr", "ptr", "ptr");
-             conn = new NpgsqlConnection(connstring);
-            conn.Open();
-        }
-    }
-}
-```
-- Create Model : Models/ProjectModel.cs
-```c#
-   using System.Data.Entity;
-   public class ProjectModel : DbContext
+---
+
+## Display PostgreSQL Data
+
+### Description:
+Using PostgreSQL with Entity Framework (EF) allows you to query and display data from your PostgreSQL database. EF automatically maps C# objects to database tables, simplifying data interaction.
+
+### Steps:
+1. **Install NuGet Packages:**
+   Install the necessary packages to use Entity Framework with PostgreSQL.
+   ```bash
+   PM > Install-Package Npgsql.EntityFramework
+   PM > Install-Package EntityFramework
+   ```
+
+2. **Define Your Model:**
+   Create a class representing the table structure in PostgreSQL.
+   ```csharp
+   public class Project
    {
-       public List<ProjectModel> Project = new List<ProjectModel>();
-
-       public string ProjectName { get; set; }
-       public string ProjectDetail { get; set; }
+       public int Id { get; set; }
+       public string Name { get; set; }
+       public string Description { get; set; }
    }
-```
-- Create Controller : ProjectController.cs
-```c#
-   public class ProjectController : Controller
-    {
-        public ActionResult Index()
-        {
-            ProjectModel list = new ProjectModel();
+   ```
 
-            string sql = "SELECT * FROM td_tms";
-            Database db = new Database(sql);
-            db.Open();
-            if (db.data.HasRows)
-            {
-                while (db.data.Read())
-                {
-                    list.Project.Add(new ProjectModel { 
-                           ProjectId = Int32.Parse(db.data[0].ToString()),
-                           ProjectName = db.data[1].ToString(),
-                           Pic = db.data[2].ToString() 
-                    });
-                    
-                }
-            }
-            db.Close();
-
-            List<ProjectModel> model = list.Project.ToList(); 
-
-            return View(model);
-        }
-   }
-```
-- Create View 
-  - you can access the database data via *Model* keyword
-```cshtml
-@model IEnumerable<ProjectManagement.Models.ProjectModel>
-@{
-    ViewBag.Title = "Home Page";
-}
-<p>
-    @Html.ActionLink("Create New", "Create")
-</p>
-<table class="table" id="table_data">
-    <tr>
-        <th>
-            Project Name
-        </th>
-        <th>
-            Person in Charge
-        </th>
-        <th></th>
-    </tr>
-    @foreach (var item in Model)
-    {
-        if (item.Pic != null)
-        {
-            <tr>
-                <td>
-                    @item.ProjectName
-                </td>
-                <td>
-                    @item.Pic
-                </td>
-                <td>
-                    @Html.ActionLink("Edit", "Edit", new { id = item.ProjectId }) |
-                    @Html.ActionLink("Details", "Details", new { id = item.ProjectId }) |
-                    @Html.ActionLink("Delete", "Delete", new { id = item.ProjectId })
-                </td>
-            </tr>
-        }
-    }
-</table>
-```
-
-### Dapper SqlBuilder
-[home](#home)
-```c#
-using Dapper;
-using System.Data;
-
-using (IDbConnection dbConnection = Connection)
-{
-   dbConnection.Open();
-   try
+3. **Set Up DbContext:**
+   Create a `DbContext` to interact with the database.
+   ```csharp
+   public class ApplicationDbContext : DbContext
    {
-     var builder = new SqlBuilder();
-     builder.Select("CSV.csv_link_id");
-     builder.Select("CSV.equipment_data_occurrence_date");
-     builder.Select("CSV.equipment_id");
-     builder.Select("EQT.equipment_name");
-     builder.Select("CSV.telegram_kind");
-     builder.Select("CSV.csv_path");
-     builder.Select("NE.name as DocTypeName");
-     builder.Select("NE.cd as DocTypeId");
-     builder.Where("CSV.equipment_id LIKE @equipment_id");
-     builder.AddParameters(new { @equipment_id = "%"+equipmentId+"%" });
-     builder.Where("NE.cd BETWEEN @cd_min AND @cd_max", new { @cd_min = "51", @cd_max = "55" });           
-     builder.LeftJoin("m_equipment EQT ON EQT.equipment_id = CSV.equipment_id ");
-     builder.LeftJoin("m_name NE ON NE.sub_attr1 = CSV.telegram_kind::varchar(2) ");
+       public DbSet<Project> Projects { get; set; }
+   }
+   ```
 
-     var builderTemplate = builder.AddTemplate("Select /**select**/ from t_equipment_csv_link CSV /**leftjoin**/ /**where**/");
+4. **Query Data Using LINQ:**
+   Fetch the data from the PostgreSQL database.
+   ```csharp
+   using (var context = new ApplicationDbContext())
+   {
+       var projects = context.Projects.ToList();
+       // Display data
+   }
+   ```
 
-     return dbConnection.Query<EquipmentCSVLinkEntity>(builderTemplate.RawSql, builderTemplate.Parameters);
-  }
-  catch (Exception ex)
-  {
-     this.logger.LogError(ex, ex.Message, null);
-     throw ex;
-  }
-}
-```
-```C#
+[Back to Table of Contents](#table-of-contents)
 
- protected readonly string connectionString;
+---
 
-        protected readonly string schemaName;
+## Dapper.SqlBuilder
 
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        protected RepositoryBase()
-        {
-            var connectionStrTemplate = Environment.GetEnvironmentVariable("POSTGRESQLCONNSTR_PostgreSQL");
-            var dbHost = Environment.GetEnvironmentVariable("IOTRMS_RDB_HOST_NAME");
-            var dbName = Environment.GetEnvironmentVariable("IOTRMS_RDB_DB_NAME");
-            var dbUser = Environment.GetEnvironmentVariable("IOTRMS_RDB_USER_NAME");
-            var dbPassword = Environment.GetEnvironmentVariable("IOTRMS_RDB_USER_PASSWORD");
-            this.schemaName = Environment.GetEnvironmentVariable("IOTRMS_RDB_SCHEMA_NAME");
+### Description:
+The Dapper.SqlBuilder library provides an easy way to build SQL queries dynamically. This is useful when you need to create complex queries based on conditions or user input.
 
-            // Server={0};Database={1];Port=5432;User Id={2};Password={3};
-            this.connectionString = string.Format(connectionStrTemplate, dbHost, dbName, dbUser, dbPassword);
-        }
+### Steps:
+1. **Install Dapper and SqlBuilder:**
+   Install Dapper and the SqlBuilder extension.
+   ```bash
+   PM > Install-Package Dapper.SqlBuilder
+   ```
 
-/// <summary>
-/// postgresqlの接続クラスを取得する
-/// </summary>
-protected IDbConnection Connection
-{
-   get { return new NpgsqlConnection(this.connectionString); }
-}
-```
+2. **Create SQL Queries Dynamically:**
+   Example of using `SqlBuilder` to dynamically build a query.
+   ```csharp
+   var builder = new SqlBuilder();
+   var sql = builder
+       .Select("id, name, description")
+       .From("projects")
+       .Where("name LIKE @name", new { name = "Project%" })
+       .ToString();
+
+   var result = connection.Query<Project>(sql);
+   ```
 
 
+[Back to Table of Contents](#table-of-contents)
+
+---
+
+## Insert Data Using Entity Framework
+
+### Description:
+Insert new data into the PostgreSQL database with Entity Framework by adding a new object to the DbSet and calling `SaveChanges()`.
+
+### Steps:
+1. **Add Data to DbContext:**
+   Create a new object and add it to the database.
+   ```csharp
+   var newProject = new Project
+   {
+       Name = "New Project",
+       Description = "This is a new project"
+   };
+
+   using (var context = new ApplicationDbContext())
+   {
+       context.Projects.Add(newProject);
+       context.SaveChanges();
+   }
+   ```
 
 
+[Back to Table of Contents](#table-of-contents)
+
+---
+
+## Update Data Using Entity Framework
+
+### Description:
+Update existing records in the PostgreSQL database using Entity Framework by querying the entity, modifying its properties, and saving the changes.
+
+### Steps:
+1. **Update Data in DbContext:**
+   Fetch the entity and modify its properties.
+   ```csharp
+   using (var context = new ApplicationDbContext())
+   {
+       var project = context.Projects.FirstOrDefault(p => p.Id == 1);
+       if (project != null)
+       {
+           project.Name = "Updated Project";
+           project.Description = "Updated description";
+           context.SaveChanges();
+       }
+   }
+   ```
 
 
+[Back to Table of Contents](#table-of-contents)
+
+---
+
+## Delete Data Using Entity Framework
+
+### Description:
+Delete records from the PostgreSQL database using Entity Framework by fetching the entity and calling `Remove()` followed by `SaveChanges()`.
+
+### Steps:
+1. **Delete Data from DbContext:**
+   Fetch and remove the entity.
+   ```csharp
+   using (var context = new ApplicationDbContext())
+   {
+       var project = context.Projects.FirstOrDefault(p => p.Id == 1);
+       if (project != null)
+       {
+           context.Projects.Remove(project);
+           context.SaveChanges();
+       }
+   }
+   ```
 
 
+[Back to Table of Contents](#table-of-contents)
+
+---
+
+## Connecting to PostgreSQL Database
+
+### Description:
+Learn how to establish a connection between your .NET application and PostgreSQL using `Npgsql` for database communication.
+
+### Steps:
+1. **Install Npgsql:**
+   Install the Npgsql package to interact with PostgreSQL.
+   ```bash
+   PM > Install-Package Npgsql
+   ```
+
+2. **Establish a Database Connection:**
+   Create and open a connection to your PostgreSQL database.
+   ```csharp
+   var connString = "Host=localhost;Port=5432;Username=myuser;Password=mypassword;Database=mydatabase;";
+   using (var conn = new NpgsqlConnection(connString))
+   {
+       conn.Open();
+       // Database operations here
+   }
+   ```
 
 
+[Back to Table of Contents](#table-of-contents)
+
+---
+
+## CRUD Operations with Dapper
+
+### Description:
+Dapper simplifies performing CRUD operations with PostgreSQL. Here’s how to create, read, update, and delete records using Dapper.
+
+### Steps:
+1. **Install Dapper:**
+   Install the Dapper package to interact with PostgreSQL.
+   ```bash
+   PM > Install-Package Dapper
+   ```
+
+2. **Create Data Using Dapper:**
+   Insert data using Dapper’s `Execute` method.
+   ```csharp
+   var insertQuery = "INSERT INTO projects (name, description) VALUES (@name, @description)";
+   connection.Execute(insertQuery, new { name = "New Project", description = "Description" });
+   ```
+
+3. **Read Data Using Dapper:**
+   Query data with Dapper’s `Query` method.
+   ```csharp
+   var projects = connection.Query<Project>("SELECT * FROM projects");
+   ```
+
+4. **Update Data Using Dapper:**
+   Update records with Dapper’s `Execute` method.
+   ```csharp
+   var updateQuery = "UPDATE projects SET name = @name WHERE id = @id";
+   connection.Execute(updateQuery, new { name = "Updated Project", id = 1 });
+   ```
+
+5. **Delete Data Using Dapper:**
+   Delete records with Dapper’s `Execute` method.
+   ```csharp
+   var deleteQuery = "DELETE FROM projects WHERE id = @id";
+   connection.Execute(deleteQuery, new { id = 1 });
+   ```
 
 
+[Back to Table of Contents](#table-of-contents)
 
+---
+
+## Executing Raw SQL Queries
+
+### Description:
+Execute raw SQL queries directly on the PostgreSQL database using Dapper for simple and flexible database interaction.
+
+### Steps:
+1. **Execute Raw SQL with Dapper:**
+   Execute a custom SQL query using Dapper.
+   ```csharp
+   var rawQuery = "SELECT * FROM projects WHERE description LIKE @description";
+   var projects = connection.Query<Project>(rawQuery, new { description = "%project%" });
+   ```
+
+
+[Back to Table of Contents](#table-of-contents)
+
+---
+
+## Transactions in PostgreSQL
+
+### Description:
+Learn how to use transactions to ensure atomic operations in PostgreSQL using Dapper or Entity Framework.
+
+### Steps:
+1. **Using Transactions in Dapper:**
+   Start a transaction and commit or roll back changes.
+   ```csharp
+   using (var transaction = connection.BeginTransaction())
+   {
+       try
+       {
+           connection.Execute("INSERT INTO projects (name) VALUES (@name)", new { name = "Transactional Project" }, transaction);
+           transaction.Commit();
+       }
+       catch
+       {
+           transaction.Rollback();
+       }
+   }
+   ```
+
+
+[Back to Table of Contents](#table-of-contents)
 
